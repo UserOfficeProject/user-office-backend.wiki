@@ -26,9 +26,22 @@ export const IntervalDefinition: Question = {
   ...
   },
 };
+
 ```
 
 for information on what does each field do, read below
+
+Then remember to add new definition to the registry. Add new entry to the registry array in src/models/questionTypes/QuestionRegistry.ts
+```
+const registry = [
+  booleanDefinition,
+  dateDefinition,
+  embellishmentDefinition,
+...
+  intervalDefinition,
+];
+
+```
 ## Add new data type in the database
 Create new SQL database patch in db_patches
 ```
@@ -46,4 +59,9 @@ END;
 $$
 LANGUAGE plpgsql;
 ```
+
+
 ## Add new FieldConfig
+Add new type in src/resolvers/types/FieldConfig.ts e.g. IntervalConfig
+
+add this config to the FieldConfig GraphQL UnionType
