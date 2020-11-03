@@ -1,5 +1,7 @@
+This document will guide you though creating new questionary component. After finishing this, you want to go and check the frontend part that's required for creating a component. https://github.com/UserOfficeProject/user-office-frontend/wiki/How-to-create-new-questionary-component
+
 ## Add new Enum to the DataType
-Find the DataType enum and add your new DataType. For this example we will call our DataType INTERVAL
+Let's start by opening src/models/Template.ts the DataType enum and add your new DataType. For this example we will call our DataType INTERVAL
 ```
 export enum DataType {
   BOOLEAN = 'BOOLEAN',
@@ -11,27 +13,53 @@ export enum DataType {
 ```
 
 
-## Create new file for the component
-Create new file under src/models/questionTypes e.g. IntervalDefinition.tsss
-In the file create a definition for your new question type, it should contain an object conforming to the interface QuestionRegistry::Question
+## Create a new file for the component
+Create new file under src/models/questionTypes e.g. IntervalDefinition.ts
+Here add the definition of the component. The definition should contain an object conforming to the interface Question residing in src/models/questionTypes/QuestionRegistry.ts
+
+Example
 ```
-export const IntervalDefinition: Question = {
+export const intervalDefinition: Question = {
   dataType: DataType.INTERVAL,
   isReadOnly: false,
-  defaultAnswer: {min:0, max:0, units:null},
-  validate: (field: QuestionTemplateRelation, value: any) => {
+  getDefaultAnswer: field => {
+    return {
+      min: 0,
+      max: 0,
+      unit: null,
+    };
+  },
+  validate: (
+    field: QuestionTemplateRelation,
+    value: { min: number; max: number; unit: string | null }
+  ) => {
     ...
   },
-  createBlankConfig: (): FileUploadConfig => {
-  ...
+  createBlankConfig: (): IntervalConfig => {
+    const config = new IntervalConfig();
+    config.small_label = '';
+    config.required = false;
+    config.tooltip = '';
+    config.property = '';
+    config.units = [];
+
+    return config;
   },
 };
 
+
 ```
 
-for information on what does each field do, read below
+Here are the fields that must be defined:
+ Property | Type | Description 
+ --- | :-- | :-- 
+ dataType | DataType | The enum value from DataType 
+ validate | (field: QuestionTemplateRelation, value: any) => boolean | Perform validation rules before peristing data into the database
+ createBlankConfig | () => any | Function that returns config initial values
+ isReadOnly | boolean | Read only fields will not have answer produced
+ getDefaultAnswer | (field: QuestionTemplateRelation) => any | Returns the answer value for the question that is not answered yet
 
-Then remember to add new definition to the registry. Add new entry to the registry array in src/models/questionTypes/QuestionRegistry.ts
+After creating component definition, register your component by adding a new entry to the registry array in src/models/questionTypes/QuestionRegistry.ts
 ```
 const registry = [
   booleanDefinition,
@@ -62,6 +90,36 @@ LANGUAGE plpgsql;
 
 
 ## Add new FieldConfig
-Add new type in src/resolvers/types/FieldConfig.ts e.g. IntervalConfig
+Your component will probably have unique config parameters that you want the administrator to configure, and that can vary from question to question. To define a config add a new type in src/resolvers/types/FieldConfig.ts. 
 
-add this config to the FieldConfig GraphQL UnionType
+For example: If we want to be able to configure `units` and `property` field for our component, then it could look something like this 
+
+```
+@ObjectType()
+export class IntervalConfig extends ConfigBase {
+  @Field(() => [String], { nullable: true })
+  units: string[] | null;
+
+  @Field(() => String)
+  property: string;
+}
+```
+Note that decorators in this class are not specific to the questionary component but rather TypeGraphQL annotations.
+
+Next, we need to add this config to the FieldConfig GraphQL UnionType, which comes as a requirement for TypeGraphQL
+
+export const FieldConfigType = createUnionType({
+  name: 'FieldConfig',
+  types: () => [
+    BooleanConfig,
+    DateConfig,
+    EmbellishmentConfig,
+    FileUploadConfig,
+...
+    IntervalConfig,
+  ], 
+});
+
+## Next steps
+Now when the backend part is done, go ahead and implement frontend part.
+https://github.com/UserOfficeProject/user-office-frontend/wiki/How-to-create-new-questionary-component
