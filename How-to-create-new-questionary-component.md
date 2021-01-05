@@ -121,5 +121,6 @@ export const FieldConfigType = createUnionType({
 });
 
 ## Next steps
-Now when the backend part is done, go ahead and implement frontend part.
+Now when the backend part is done, go ahead and implement frontend part and also add support for your new type in the user-office-factory:
 https://github.com/UserOfficeProject/user-office-frontend/wiki/How-to-create-new-questionary-component
+https://github.com/UserOfficeProject/user-office-factory
