@@ -21,7 +21,6 @@ Example
 ```
 export const intervalDefinition: Question = {
   dataType: DataType.INTERVAL,
-  isReadOnly: false,
   getDefaultAnswer: field => {
     return {
       min: 0,
@@ -56,7 +55,6 @@ Here are the fields that must be defined:
  dataType | DataType | The enum value from DataType 
  validate | (field: QuestionTemplateRelation, value: any) => boolean | Perform validation rules before persisting data into the database
  createBlankConfig | () => any | Function that returns config initial values
- isReadOnly | boolean | Read only fields will not have answer produced
  getDefaultAnswer | (field: QuestionTemplateRelation) => any | Returns the answer value for the question that is not answered yet
 
 After creating component definition, register your component by adding a new entry to the registry array in src/models/questionTypes/QuestionRegistry.ts
