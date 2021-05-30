@@ -54,7 +54,7 @@ Here are the fields that must be defined:
  Property | Type | Description 
  --- | :-- | :-- 
  dataType | DataType | The enum value from DataType 
- validate | (field: QuestionTemplateRelation, value: any) => boolean | Perform validation rules before peristing data into the database
+ validate | (field: QuestionTemplateRelation, value: any) => boolean | Perform validation rules before persisting data into the database
  createBlankConfig | () => any | Function that returns config initial values
  isReadOnly | boolean | Read only fields will not have answer produced
  getDefaultAnswer | (field: QuestionTemplateRelation) => any | Returns the answer value for the question that is not answered yet
